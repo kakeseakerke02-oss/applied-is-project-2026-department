@@ -18,11 +18,12 @@ def apply_style():
     .st-key-page_hero {background:#30214f; border-radius:20px; padding:1.5rem 1.8rem;
       margin-bottom:.5rem; border-left:5px solid #bca2f8;}
     .st-key-page_hero h1 {color:#fff; font-size:2.15rem; letter-spacing:-.045em; padding:.2rem 0;}
-    .st-key-page_hero p, .st-key-page_hero [data-testid="stCaptionContainer"] {color:#e0d6f0;}
+    .st-key-page_hero [data-testid="stCaptionContainer"],
+    .st-key-page_hero [data-testid="stCaptionContainer"] p {color:#f0eafa !important; opacity:1;}
     [data-testid="stMetric"] {background:#fff; border:1px solid #e9e5f2;
-      border-radius:14px; padding:1rem 1.25rem; box-shadow:0 3px 12px #30214f05;}
-    [data-testid="stMetricValue"] {font-weight:700; font-size:2rem; color:#51368b;}
-    [data-testid="stMetricLabel"] {color:#706781;}
+      border-radius:14px; padding:.6rem 1rem; min-height:0; box-shadow:0 3px 12px #30214f05;}
+    [data-testid="stMetricValue"] {font-weight:700; font-size:1.75rem; line-height:1.2; color:#51368b;}
+    [data-testid="stMetricLabel"] {color:#706781; min-height:0; margin-bottom:.15rem;}
     [data-testid="stVerticalBlockBorderWrapper"] {border-color:#e9e5f2;}
     [data-testid="stForm"] {background:white; border-radius:16px;}
     h2, h3 {letter-spacing:-.025em;}
