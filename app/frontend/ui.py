@@ -1,5 +1,6 @@
 """Қазақша интерфейс. Барлық дерек FastAPI арқылы оқылады және сақталады."""
 from decimal import Decimal, InvalidOperation
+from collections import Counter
 from pathlib import Path
 import streamlit as st
 from app.frontend.api import APIError, api_request
@@ -51,7 +52,7 @@ def detail(tool):
                  hide_index=True, width="stretch")
 
 st.sidebar.title("📚 Кафедра қоры")
-st.sidebar.caption("БАҒАЛАУ МАТЕРИАЛДАРЫНЫҢ БІРЫҢҒАЙ ОРТАСЫ")
+st.sidebar.caption("Оқытушының жұмыс кеңістігі")
 if "open_created_tool" in st.session_state:
     st.session_state["page"] = PAGES[0]
     st.session_state["selected_tool"] = st.session_state.pop("open_created_tool")
@@ -63,9 +64,9 @@ if st.sidebar.button("Деректерді жаңарту", width="stretch"):
 st.sidebar.divider()
 st.sidebar.caption("Какеше Акерке · ИС-24А")
 st.sidebar.caption("Оқу жобасы · 2026")
-st.caption("БІЛІМ БЕРУ • БАҒАЛАУ • САПА")
-st.title("Кафедраның бағалау құралдары қоры")
-st.write("Пәндер, тапсырмалар және бағалау критерийлері — бір кеңістікте.")
+st.caption("КАФЕДРА / БАҒАЛАУ МАТЕРИАЛДАРЫ")
+st.title("Бағалау құралдары қоры")
+st.caption("Тапсырманы табыңыз. Бағалау талаптарын реттеңіз. Материалдарыңызды бір жерде сақтаңыз.")
 if "notice" in st.session_state:
     st.success(st.session_state.pop("notice"))
 try:
@@ -81,12 +82,29 @@ teacher_labels = {r["id"]: r["label"] for r in references["teachers"]}
 tool_labels = {t["id"]: f"№{t['id']} · {t['title']}" for t in all_tools}
 st.sidebar.success("Сервермен байланыс бар")
 m1, m2, m3 = st.columns(3)
-m1.metric("📋 Бағалау құралдары", len(all_tools), border=True)
-m2.metric("📖 Оқу пәндері", len(discipline_labels), border=True)
-m3.metric("🎯 Бағалау критерийлері", sum(len(t["criteria"]) for t in all_tools), border=True)
+m1.metric("Бағалау құралдары", len(all_tools), border=True)
+m2.metric("Оқу пәндері", len(discipline_labels), border=True)
+m3.metric("Бағалау критерийлері", sum(len(t["criteria"]) for t in all_tools), border=True)
 st.divider()
 
 if page == "Бағалау құралдары":
+    with st.expander("📊 Қор статистикасы"):
+        st.caption("Статистика бүкіл қор бойынша есептеледі; төмендегі іздеу сүзгілеріне тәуелді емес.")
+        if all_tools:
+            by_subject = Counter(t["discipline_id"] for t in all_tools)
+            by_type = Counter(t["tool_type"] for t in all_tools)
+            left, right = st.columns(2)
+            with left:
+                st.markdown("**Пәндер бойынша материалдар**")
+                st.bar_chart({"Пән": [discipline_labels.get(key, "Белгісіз пән") for key in by_subject],
+                              "Құрал саны": list(by_subject.values())},
+                             x="Пән", y="Құрал саны", horizontal=True, color="#0D9488", height=240)
+            with right:
+                st.markdown("**Бағалау құралдарының түрлері**")
+                st.bar_chart({"Түрі": list(by_type), "Құрал саны": list(by_type.values())},
+                             x="Түрі", y="Құрал саны", horizontal=True, color="#6366F1", height=240)
+        else:
+            st.info("Алғашқы материал қосылғанда статистика пайда болады.")
     st.subheader("Құралдар қоры")
     st.caption("Қажетті материалды табыңыз, толық мазмұнын қараңыз немесе нәтижені файлға жүктеңіз.")
     with st.container(border=True):
