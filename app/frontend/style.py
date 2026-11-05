@@ -1,75 +1,80 @@
-"""Қолданбаның ортақ көрінісі. CSS ішінде пайдаланушы деректері жоқ."""
+"""Бірыңғай визуалдық стиль: графит, ақ және көк акцент."""
 
+from html import escape
 import streamlit as st
 
 
 def apply_style():
     st.html("""<style>
-    .stMainBlockContainer {padding-top:2rem; padding-bottom:3rem; max-width:1440px;}
-    [data-testid="stSidebar"] {border-right:1px solid #e9e5f2;}
-    [data-testid="stSidebarUserContent"] {padding-top:2rem;}
-    [data-testid="stSidebar"] h1 {font-size:1.45rem; letter-spacing:-.04em;}
+    .stMainBlockContainer {padding:4.8rem 2.5rem 3rem; max-width:1440px;}
+    [data-testid="stSidebar"] {border-right:1px solid #e5e8ee; background:#fff;}
+    [data-testid="stSidebarUserContent"] {padding:2.5rem 1.1rem 1.5rem;}
+    .q-brand {display:flex; align-items:center; gap:12px; margin:0 0 8px;}
+    .q-mark {position:relative; display:inline-block; width:42px; height:42px; flex:none;
+      border-radius:12px; background:#2855e8; box-shadow:0 4px 12px #2855e820;}
+    .q-mark::before,.q-mark::after {content:""; position:absolute; top:11px; width:10px;
+      height:18px; border:2px solid white;}
+    .q-mark::before {left:9px; border-radius:3px 0 0 5px; transform:skewY(10deg); border-right-width:1px;}
+    .q-mark::after {right:9px; border-radius:0 3px 5px 0; transform:skewY(-10deg); border-left-width:1px;}
+    .q-brand strong {display:block; color:#182131; font-size:19px; letter-spacing:-.5px;}
+    .q-brand small {color:#46556b; font-size:11px; letter-spacing:1.5px;}
+    [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {
+      color:#46556b !important; opacity:1;}
+    input::placeholder, textarea::placeholder {color:#59677b !important; opacity:1;}
     [data-testid="stSidebar"] [data-testid="stRadio"] label {
-      padding:.6rem .75rem; border-radius:10px; margin:3px 0;
-      transition:background .15s;}
-    [data-testid="stSidebar"] [data-testid="stRadio"] label:hover {background:#eee9fa;}
+      padding:10px 12px; border-radius:9px; margin:2px 0; transition:background .15s;}
+    [data-testid="stSidebar"] [data-testid="stRadio"] label:hover {background:#f3f5fa;}
     [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
-      background:#e9e0fc; color:#512da8; font-weight:650;}
-    .fund-hero {position:relative; isolation:isolate; display:flex; align-items:center;
-      justify-content:space-between; gap:24px; overflow:hidden; box-sizing:border-box;
-      background:linear-gradient(115deg,#35215a,#624092); border:1px solid #75549e;
-      border-radius:24px; padding:30px 34px; margin:0 0 10px;
-      box-shadow:0 12px 30px #45276b18;}
-    .fund-hero::after {content:""; position:absolute; width:320px; height:320px;
-      border:1px solid #ffffff15; border-radius:50%; right:-70px; top:-190px; z-index:-1;}
-    .fund-hero .eyebrow {font-size:11px; letter-spacing:.13em; color:#e4d7fc; font-weight:650;}
-    .fund-hero h1 {color:white; font-size:clamp(1.7rem,2.8vw,2.4rem); line-height:1.2;
-      letter-spacing:-.035em; padding:0; margin:12px 0;}
-    .fund-hero p {color:#eee6fb; font-size:14px; margin:0; line-height:1.6;}
-    .fund-pills {display:flex; flex-wrap:wrap; gap:8px; margin-top:18px;}
-    .fund-pills span {font-size:11px; color:#fff; padding:5px 11px; border:1px solid #ffffff30;
-      background:#ffffff0c; border-radius:20px;}
-    .fund-hero svg {width:190px; min-width:150px; height:160px; flex-shrink:0;}
-    .st-key-filter_panel {background:white; border:1px solid #e7e0ef; border-radius:18px;
-      padding:20px; box-shadow:0 4px 20px #3c245705;}
-    .st-key-stat_tools [data-testid="stMetric"] {background:#f0eafa; border-color:#dfd2f1;}
-    .st-key-stat_subjects [data-testid="stMetric"] {background:#eaf4f3; border-color:#d1e7e2;}
-    .st-key-stat_subjects [data-testid="stMetricValue"] {color:#257566;}
-    .st-key-stat_criteria [data-testid="stMetric"] {background:#fff3e6; border-color:#f3dfc5;}
-    .st-key-stat_criteria [data-testid="stMetricValue"] {color:#9b6321;}
-    [data-testid="stMetric"] {background:#fff; border:1px solid #e9e5f2;
-      border-radius:14px; padding:.6rem 1rem; min-height:0; box-shadow:0 3px 12px #30214f05;}
-    [data-testid="stMetricValue"] {font-weight:700; font-size:1.75rem; line-height:1.2; color:#51368b;}
-    [data-testid="stMetricLabel"] {color:#706781; min-height:0; margin-bottom:.15rem;}
-    [data-testid="stVerticalBlockBorderWrapper"] {border-color:#e9e5f2;}
-    [data-testid="stForm"] {background:white; border-radius:16px;}
-    h2, h3 {letter-spacing:-.025em;}
-    .stButton button, .stDownloadButton button {font-weight:600;}
-    button:focus-visible, input:focus-visible {outline:2px solid #8b5cf6; outline-offset:2px;}
-    @media(max-width:700px) {
-      .stMainBlockContainer {padding-top:1.2rem; padding-left:1rem; padding-right:1rem;}
-      .fund-hero {padding:24px;}
-      .fund-hero svg {display:none;}
+      background:#edf2ff; color:#234bce; font-weight:650; box-shadow:inset 3px 0 #2855e8;}
+    .q-hero {display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:40px;
+      align-items:center; padding:8px 0 26px; margin-bottom:4px;}
+    .q-eyebrow {display:flex; align-items:center; gap:8px; color:#59677d;
+      font-size:11px; letter-spacing:1.4px; font-weight:650;}
+    .q-eyebrow::before {content:""; width:6px; height:6px; background:#2855e8; border-radius:50%;}
+    .q-hero h1 {color:#172130; font-size:clamp(2rem,3.4vw,3.15rem); line-height:1.12;
+      letter-spacing:-1.7px; font-weight:740; margin:17px 0 16px; padding:0;}
+    .q-hero h1 span {color:#2855e8;}
+    .q-hero p {color:#46556b; font-size:14px; line-height:1.75; max-width:510px; margin:0;}
+    .q-cover {position:relative; height:184px; box-sizing:border-box; overflow:hidden;
+      background:#eaf0ff; color:#21409a; border:1px solid #cfdbfa; border-radius:18px; padding:23px;
+      box-shadow:0 8px 22px #2855e80a;}
+    .q-cover .q-mark {width:38px; height:38px; background:#2855e8; box-shadow:none;}
+    .q-cover::after {content:""; position:absolute; width:150px; height:150px;
+      border:1px solid #2855e817; border-radius:50%; right:-34px; top:18px;
+      box-shadow:0 0 0 24px #2855e805,0 0 0 48px #2855e804;}
+    .q-cover small {display:block; color:#3d5795; font-size:10px; letter-spacing:2px; margin:16px 0 5px;}
+    .q-cover strong {font-size:18px; font-weight:550; letter-spacing:-.3px;}
+    [data-testid="stMetric"] {background:#fff; border:1px solid #e3e7ed;
+      border-radius:12px; padding:14px 20px; min-height:0; box-shadow:0 2px 4px #18233302;}
+    [data-testid="stMetricValue"] {font-weight:650; font-size:1.9rem; line-height:1.15;
+      letter-spacing:-1px; color:#1b2738;}
+    [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p {
+      color:#46556b; min-height:0; margin-bottom:5px; font-size:12px;}
+    .st-key-filter_panel {background:#fff; border:1px solid #e3e7ed; border-radius:14px;
+      padding:18px 20px; box-shadow:0 3px 12px #17213003;}
+    [data-testid="stForm"] {background:#fff; border-radius:14px; border-color:#e3e7ed;}
+    h2,h3 {letter-spacing:-.6px; color:#1c293b;}
+    .stButton button,.stDownloadButton button {font-weight:550; border-radius:8px;}
+    [data-testid="stDataFrame"] {border-radius:12px; overflow:hidden;}
+    button:focus-visible,input:focus-visible {outline:2px solid #2855e8; outline-offset:2px;}
+    @media(max-width:900px) {
+      .q-hero {grid-template-columns:1fr; gap:0;} .q-cover {display:none;}
+      .stMainBlockContainer {padding:4.8rem 1.2rem 2rem;}
     }
     </style>""")
 
 
-def render_hero(title):
-    from html import escape
+def render_brand():
+    st.html("""<div class="q-brand"><span class="q-mark" aria-hidden="true"></span>
+      <div><strong>Кафедра қоры</strong><small>БАҒАЛАУ ОРТАСЫ</small></div></div>""")
 
-    st.html(f"""<section class="fund-hero" aria-label="Жұмыс кеңістігі">
-      <div><div class="eyebrow">КАФЕДРА ҚОРЫ · ОҚЫТУШЫ КЕҢІСТІГІ</div>
-      <h1>{escape(title)}</h1>
-      <p>Әр тапсырмаға — айқын талап.<br>Бағалау материалдарыңызды бір кеңістікте басқарыңыз.</p>
-      <div class="fund-pills"><span>Пәндер мен материалдар</span><span>Бағалау критерийлері</span><span>Ортақ қор</span></div></div>
-      <svg viewBox="0 0 220 180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="118" cy="90" r="75" fill="#ffffff09"/>
-        <rect x="51" y="30" width="100" height="132" rx="12" fill="#bfa5e8" transform="rotate(-12 100 90)"/>
-        <rect x="72" y="17" width="105" height="140" rx="12" fill="#fff" transform="rotate(7 120 90)"/>
-        <rect x="91" y="42" width="51" height="8" rx="4" fill="#7251a4"/>
-        <path d="M94 72l4 4 8-9 M94 96l4 4 8-9 M94 120l4 4 8-9" stroke="#438c7d" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <path d="M118 72h31 M118 96h31 M118 120h22" stroke="#ddd3eb" stroke-width="6" stroke-linecap="round"/>
-        <circle cx="171" cy="138" r="25" fill="#f3cc83"/>
-        <path d="m160 138 8 8 14-16" fill="none" stroke="#60421e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="m43 57 3-8 3 8 8 3-8 3-3 8-3-8-8-3z" fill="#eedcfa"/>
-      </svg></section>""")
+
+def render_hero(title):
+    heading = "Бағалау құралдары<br><span>бір кеңістікте.</span>" if title == "Бағалау құралдары қоры" else escape(title)
+    st.html(f"""<section class="q-hero" aria-label="Кафедраның бағалау құралдары қоры">
+      <div><div class="q-eyebrow">ОҚЫТУШЫНЫҢ ЖҰМЫС КЕҢІСТІГІ</div>
+      <h1>{heading}</h1><p>Оқу материалдарын жинақтаңыз, бағалау талаптарын реттеңіз.<br>
+      Қажетті тапсырмаңыз әрдайым қолыңызда.</p></div>
+      <aside class="q-cover" aria-hidden="true"><span class="q-mark"></span>
+      <small>КАФЕДРАНЫҢ ОРТАҚ ҚОРЫ</small><strong>Білім. Талап. Нәтиже.</strong></aside>
+      </section>""")

@@ -5,7 +5,7 @@ from pathlib import Path
 import streamlit as st
 from app.frontend.api import APIError, api_request
 from app.frontend.export import export_csv
-from app.frontend.style import apply_style, render_hero
+from app.frontend.style import apply_style, render_hero, render_brand
 
 ROOT = Path(__file__).resolve().parents[2]
 TYPES = ["Тест", "Емтихан", "Зертханалық жұмыс", "Практикалық тапсырма"]
@@ -53,8 +53,9 @@ def detail(tool):
     st.dataframe([{"Критерий": r["description"], "Максималды балл": float(r["max_score"])} for r in tool["criteria"]],
                  hide_index=True, width="stretch")
 
-st.sidebar.title("📚 Кафедра қоры")
-st.sidebar.caption("Оқытушының жұмыс кеңістігі")
+with st.sidebar:
+    render_brand()
+st.sidebar.caption("Материалдарыңызға жылдам қолжетімділік")
 if "open_created_tool" in st.session_state:
     st.session_state["page"] = PAGES[0]
     st.session_state["selected_tool"] = st.session_state.pop("open_created_tool")
@@ -143,11 +144,11 @@ if page == "Бағалау құралдары":
                 st.markdown("**Пәндер бойынша материалдар**")
                 st.bar_chart({"Пән": [discipline_labels.get(key, "Белгісіз пән") for key in by_subject],
                               "Құрал саны": list(by_subject.values())},
-                             x="Пән", y="Құрал саны", horizontal=True, color="#0D9488", height=240)
+                             x="Пән", y="Құрал саны", horizontal=True, color="#2855E8", height=240)
             with right:
                 st.markdown("**Бағалау құралдарының түрлері**")
                 st.bar_chart({"Түрі": list(by_type), "Құрал саны": list(by_type.values())},
-                             x="Түрі", y="Құрал саны", horizontal=True, color="#6366F1", height=240)
+                             x="Түрі", y="Құрал саны", horizontal=True, color="#687C9B", height=240)
         else:
             st.info("Алғашқы материал қосылғанда статистика пайда болады.")
 
