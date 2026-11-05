@@ -1,9 +1,14 @@
 [theme]
 base = "light"
-primaryColor = "#2355A4"
-backgroundColor = "#F5F7FB"
-secondaryBackgroundColor = "#E8EEF8"
-textColor = "#192C4C"
+primaryColor = "#087F8C"
+backgroundColor = "#FAFBFD"
+secondaryBackgroundColor = "#EDF3F6"
+textColor = "#183247"
+font = "sans serif"
+baseRadius = "large"
+buttonRadius = "full"
+borderColor = "#DCE6EC"
+showWidgetBorder = true
 
 [server]
 headless = true

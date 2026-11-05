@@ -50,8 +50,8 @@ def detail(tool):
     st.dataframe([{"Критерий": r["description"], "Максималды балл": float(r["max_score"])} for r in tool["criteria"]],
                  hide_index=True, width="stretch")
 
-st.sidebar.title("Кафедра қоры")
-st.sidebar.caption("Бағалау материалдарын басқару")
+st.sidebar.title("📚 Кафедра қоры")
+st.sidebar.caption("БАҒАЛАУ МАТЕРИАЛДАРЫНЫҢ БІРЫҢҒАЙ ОРТАСЫ")
 if "open_created_tool" in st.session_state:
     st.session_state["page"] = PAGES[0]
     st.session_state["selected_tool"] = st.session_state.pop("open_created_tool")
@@ -60,8 +60,12 @@ page = st.sidebar.radio("Бөлім", PAGES, key="page")
 st.sidebar.divider()
 if st.sidebar.button("Деректерді жаңарту", width="stretch"):
     st.rerun()
+st.sidebar.divider()
+st.sidebar.caption("Какеше Акерке · ИС-24А")
+st.sidebar.caption("Оқу жобасы · 2026")
+st.caption("БІЛІМ БЕРУ • БАҒАЛАУ • САПА")
 st.title("Кафедраның бағалау құралдары қоры")
-st.caption("Пәндерге арналған тапсырмалар, авторлар және бағалау критерийлері бір жерде.")
+st.write("Пәндер, тапсырмалар және бағалау критерийлері — бір кеңістікте.")
 if "notice" in st.session_state:
     st.success(st.session_state.pop("notice"))
 try:
@@ -77,13 +81,14 @@ teacher_labels = {r["id"]: r["label"] for r in references["teachers"]}
 tool_labels = {t["id"]: f"№{t['id']} · {t['title']}" for t in all_tools}
 st.sidebar.success("Сервермен байланыс бар")
 m1, m2, m3 = st.columns(3)
-m1.metric("Құралдар", len(all_tools))
-m2.metric("Пәндер", len(discipline_labels))
-m3.metric("Критерийлер", sum(len(t["criteria"]) for t in all_tools))
+m1.metric("📋 Бағалау құралдары", len(all_tools), border=True)
+m2.metric("📖 Оқу пәндері", len(discipline_labels), border=True)
+m3.metric("🎯 Бағалау критерийлері", sum(len(t["criteria"]) for t in all_tools), border=True)
 st.divider()
 
 if page == "Бағалау құралдары":
     st.subheader("Құралдар қоры")
+    st.caption("Қажетті материалды табыңыз, толық мазмұнын қараңыз немесе нәтижені файлға жүктеңіз.")
     with st.container(border=True):
         a, b, c = st.columns([2, 1, 1])
         search = a.text_input("Атауы бойынша іздеу", placeholder="Мысалы, SQL", key="filter_search", live=True)
@@ -113,7 +118,10 @@ if page == "Бағалау құралдары":
             )
             st.dataframe([{"№": t["id"], "Атауы": t["title"], "Түрі": t["tool_type"],
                            "Пән": discipline_labels.get(t["discipline_id"], ""), "Автор": teacher_labels.get(t["author_id"], ""),
-                           "Жалпы балл": float(t["total_score"])} for t in tools], hide_index=True, width="stretch")
+                           "Жалпы балл": float(t["total_score"])} for t in tools], hide_index=True, width="stretch",
+                         column_config={"№": st.column_config.NumberColumn(width="small"),
+                                        "Атауы": st.column_config.TextColumn(width="large"),
+                                        "Жалпы балл": st.column_config.NumberColumn(format="%.2f")})
             tool_ids = [t["id"] for t in tools]
             if st.session_state.get("selected_tool") not in tool_ids:
                 st.session_state["selected_tool"] = tool_ids[0]
@@ -125,6 +133,7 @@ if page == "Бағалау құралдары":
 elif page in ("Құрал қосу", "Құралды өзгерту"):
     editing = page == "Құралды өзгерту"
     st.subheader(page)
+    st.caption("Материалдың мәліметтері мен бағалау талаптарын толтырыңыз. Жалпы балл критерийлерден автоматты есептеледі.")
     if not discipline_labels or not teacher_labels:
         st.info("Алдымен бастапқы пәндер мен оқытушыларды seed.py арқылы енгізіңіз.")
         st.stop()
@@ -200,6 +209,55 @@ elif page == "Құралды жою":
             st.error(str(error))
 else:
     st.subheader("Жоба туралы")
-    st.write("Жүйе кафедраның бағалау материалдарын пән, автор және критерийлер бойынша бір қорда сақтауға арналған.")
-    st.write("Іске асырылған мүмкіндіктер: деректер базасы, қосу, көру, өзгерту, жою және сүзгілеу. Интерфейс FastAPI серверіне қосылған.")
-    st.image(str(ROOT / "docs/er_diagram_lab2.png"), caption="Кафедра қорының деректер құрылымы")
+    st.caption("Жобаның мақсаты, жұмыс тәртібі және құрылымы")
+    overview, guide, architecture, author = st.tabs(["Жоба мақсаты", "Қолдану нұсқаулығы", "Жүйе құрылымы", "Автор"])
+    with overview:
+        with st.container(border=True):
+            st.subheader("Бағалау материалдарына ортақ кеңістік")
+            st.write("Жүйе кафедра оқытушыларының тесттерін, емтихан сұрақтарын, практикалық және зертханалық тапсырмаларын бір қорда жинақтайды. Әр материал пәнге және авторға байланыстырылып, нақты бағалау критерийлерімен толықтырылады.")
+            st.write("Мақсаты — материалды іздеуге кететін уақытты қысқартып, бағалау талаптарын түсінікті әрі бірізді сақтау.")
+        left, right = st.columns(2)
+        with left.container(border=True):
+            st.markdown("### 📚 Бірізді қор")
+            st.write("Пән, автор және құрал түрі бойынша реттелген материалдар. Мазмұн мен критерийлерді бір жерден қарау.")
+        with right.container(border=True):
+            st.markdown("### 🎯 Айқын бағалау")
+            st.write("Әр критерийдің максималды балы белгіленеді. Құралдың жалпы балы критерийлер қосындысынан есептеледі.")
+        with st.container(border=True):
+            st.markdown("**Негізгі мүмкіндіктер**")
+            st.write("Іздеу және сүзгілеу · Материал қосу · Ішінара өзгерту · Растау арқылы жою · CSV экспорты")
+            st.caption("Бұл — оқу жобасы. Жүйеде пайдаланушы аккаунттары мен қолжетімділік рөлдері әзірге іске асырылмаған.")
+    with guide:
+        for title, description in [
+            ("01 · Материалды табу", "«Бағалау құралдары» бөлімінде атауды енгізіңіз. Пән, автор, түр және жалпы балл шектері арқылы нәтижені нақтылаңыз."),
+            ("02 · Толық мәліметті қарау", "Кестенің астындағы тізімнен құралды таңдаңыз: оның мазмұны, авторы және бағалау критерийлері ашылады."),
+            ("03 · Жаңа құрал қосу", "«Құрал қосу» бөлімінде атау, пән, автор, түр және мазмұнды толтырыңыз. Кемінде бір критерий мен нөлден үлкен балл енгізіп, «Құралды қосу» басыңыз."),
+            ("04 · Өзгерту немесе жою", "Тиісті бөлімнен құралды таңдаңыз. Өзгерістерді сақтаңыз немесе жоюды растау белгісін қойып, жою батырмасын басыңыз."),
+            ("05 · Нәтижені жүктеу", "Қор бетіндегі «CSV файлын жүктеу» батырмасы ағымдағы сүзгі нәтижесін сақтайды. Файлды Excel-де ашуға болады."),
+        ]:
+            with st.container(border=True):
+                st.markdown(f"**{title}**")
+                st.write(description)
+    with architecture:
+        st.markdown("### Деректер қалай сақталады?")
+        st.write("Streamlit формасы → HTTP сұранысы → FastAPI → SQLModel сессиясы → SQLite базасы")
+        st.write("Интерфейс мәліметтерді серверден сұрайды. Сервер енгізілген мәндерді тексеріп, дұрыс деректерді базаға сақтайды және нәтижені интерфейске қайтарады.")
+        st.markdown("**Технологиялар:** Python · Streamlit · Requests · FastAPI · SQLModel · SQLite · Docker Compose · pytest")
+        st.markdown("**Алты кесте:** кафедра, оқытушы, пән, бағалау құралы, критерий және оқытушы–пән байланысы.")
+        st.caption("Бір кафедрада бірнеше оқытушы мен пән бар. Бір құралда бірнеше критерий болады. Оқытушылар мен пәндер арасында көпке-көп байланыс орнатылған.")
+        with st.expander("ER-диаграмма", expanded=True):
+            st.image(str(ROOT / "docs/er_diagram_lab2.png"), caption="Алғашқы және сыртқы кілттер, кестелер арасындағы байланыстар")
+        with st.expander("Кластар диаграммасы"):
+            st.image(str(ROOT / "docs/class_diagram.png"))
+        with st.expander("Тізбектік диаграмма"):
+            st.image(str(ROOT / "docs/sequence_diagram.png"))
+        st.info("Docker нұсқасында интерфейс пен сервер бөлек контейнерлерде жұмыс істейді. База volume ішінде сақталып, контейнерлерді қайта іске қосқанда жоғалмайды.")
+    with author:
+        with st.container(border=True):
+            st.subheader("Какеше Акерке")
+            st.write("**Тобы:** ИС-24А")
+            st.write("**Пәні:** Ақпараттық жүйелердің қолданбалы бағдарламалық қамтылымы")
+            st.write("**Жыл:** 2026")
+            st.write("Жоба жеті зертханалық жұмыстың нәтижесін біріктіреді: деректерді жобалау, ORM, REST API, CRUD, интерфейс, контейнерлеу және автоматтандырылған тестілеу.")
+            st.link_button("GitHub-та жобаны қарау ↗", "https://github.com/kakeseakerke02-oss/applied-is-project-2026-department")
+        st.caption("ИИ көмекшілері жоба құрылымын дайындау, кодты талдау және тест сценарийлерін құрастыру кезінде қолданылды.")
