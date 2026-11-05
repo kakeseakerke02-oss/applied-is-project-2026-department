@@ -5,11 +5,13 @@ from pathlib import Path
 import streamlit as st
 from app.frontend.api import APIError, api_request
 from app.frontend.export import export_csv
+from app.frontend.style import apply_style
 
 ROOT = Path(__file__).resolve().parents[2]
 TYPES = ["Тест", "Емтихан", "Зертханалық жұмыс", "Практикалық тапсырма"]
 PAGES = ["Бағалау құралдары", "Құрал қосу", "Құралды өзгерту", "Құралды жою", "Жоба туралы"]
 st.set_page_config(page_title="Кафедра қоры", page_icon="📚", layout="wide")
+apply_style()
 
 def reset_filters():
     for key, value in {"search": "", "discipline": 0, "author": 0, "kind": "Барлық түр", "min": None, "max": None}.items():
@@ -64,9 +66,10 @@ if st.sidebar.button("Деректерді жаңарту", width="stretch"):
 st.sidebar.divider()
 st.sidebar.caption("Какеше Акерке · ИС-24А")
 st.sidebar.caption("Оқу жобасы · 2026")
-st.caption("КАФЕДРА / БАҒАЛАУ МАТЕРИАЛДАРЫ")
-st.title("Бағалау құралдары қоры")
-st.caption("Тапсырманы табыңыз. Бағалау талаптарын реттеңіз. Материалдарыңызды бір жерде сақтаңыз.")
+with st.container(key="page_hero"):
+    st.caption("КАФЕДРА ҚОРЫ  /  ОҚЫТУШЫ КЕҢІСТІГІ")
+    st.title("Бағалау құралдары қоры" if page == PAGES[0] else page)
+    st.caption("Сапалы тапсырмалар. Түсінікті критерийлер. Бірізді бағалау.")
 if "notice" in st.session_state:
     st.success(st.session_state.pop("notice"))
 try:
@@ -85,26 +88,8 @@ m1, m2, m3 = st.columns(3)
 m1.metric("Бағалау құралдары", len(all_tools), border=True)
 m2.metric("Оқу пәндері", len(discipline_labels), border=True)
 m3.metric("Бағалау критерийлері", sum(len(t["criteria"]) for t in all_tools), border=True)
-st.divider()
 
 if page == "Бағалау құралдары":
-    with st.expander("📊 Қор статистикасы"):
-        st.caption("Статистика бүкіл қор бойынша есептеледі; төмендегі іздеу сүзгілеріне тәуелді емес.")
-        if all_tools:
-            by_subject = Counter(t["discipline_id"] for t in all_tools)
-            by_type = Counter(t["tool_type"] for t in all_tools)
-            left, right = st.columns(2)
-            with left:
-                st.markdown("**Пәндер бойынша материалдар**")
-                st.bar_chart({"Пән": [discipline_labels.get(key, "Белгісіз пән") for key in by_subject],
-                              "Құрал саны": list(by_subject.values())},
-                             x="Пән", y="Құрал саны", horizontal=True, color="#0D9488", height=240)
-            with right:
-                st.markdown("**Бағалау құралдарының түрлері**")
-                st.bar_chart({"Түрі": list(by_type), "Құрал саны": list(by_type.values())},
-                             x="Түрі", y="Құрал саны", horizontal=True, color="#6366F1", height=240)
-        else:
-            st.info("Алғашқы материал қосылғанда статистика пайда болады.")
     st.subheader("Құралдар қоры")
     st.caption("Қажетті материалды табыңыз, толық мазмұнын қараңыз немесе нәтижені файлға жүктеңіз.")
     with st.container(border=True):
@@ -147,6 +132,24 @@ if page == "Бағалау құралдары":
             current = next(t for t in tools if t["id"] == chosen)
             with st.expander(current["title"], expanded=True):
                 detail(current)
+
+    with st.expander("📊 Қор статистикасы"):
+        st.caption("Статистика бүкіл қор бойынша есептеледі; төмендегі іздеу сүзгілеріне тәуелді емес.")
+        if all_tools:
+            by_subject = Counter(t["discipline_id"] for t in all_tools)
+            by_type = Counter(t["tool_type"] for t in all_tools)
+            left, right = st.columns(2)
+            with left:
+                st.markdown("**Пәндер бойынша материалдар**")
+                st.bar_chart({"Пән": [discipline_labels.get(key, "Белгісіз пән") for key in by_subject],
+                              "Құрал саны": list(by_subject.values())},
+                             x="Пән", y="Құрал саны", horizontal=True, color="#0D9488", height=240)
+            with right:
+                st.markdown("**Бағалау құралдарының түрлері**")
+                st.bar_chart({"Түрі": list(by_type), "Құрал саны": list(by_type.values())},
+                             x="Түрі", y="Құрал саны", horizontal=True, color="#6366F1", height=240)
+        else:
+            st.info("Алғашқы материал қосылғанда статистика пайда болады.")
 
 elif page in ("Құрал қосу", "Құралды өзгерту"):
     editing = page == "Құралды өзгерту"
