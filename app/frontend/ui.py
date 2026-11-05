@@ -5,7 +5,7 @@ from pathlib import Path
 import streamlit as st
 from app.frontend.api import APIError, api_request
 from app.frontend.export import export_csv
-from app.frontend.style import apply_style
+from app.frontend.style import apply_style, render_hero
 
 ROOT = Path(__file__).resolve().parents[2]
 TYPES = ["Тест", "Емтихан", "Зертханалық жұмыс", "Практикалық тапсырма"]
@@ -66,10 +66,7 @@ if st.sidebar.button("Деректерді жаңарту", width="stretch"):
 st.sidebar.divider()
 st.sidebar.caption("Какеше Акерке · ИС-24А")
 st.sidebar.caption("Оқу жобасы · 2026")
-with st.container(key="page_hero"):
-    st.caption("КАФЕДРА ҚОРЫ  /  ОҚЫТУШЫ КЕҢІСТІГІ")
-    st.title("Бағалау құралдары қоры" if page == PAGES[0] else page)
-    st.caption("Сапалы тапсырмалар. Түсінікті критерийлер. Бірізді бағалау.")
+render_hero("Бағалау құралдары қоры" if page == PAGES[0] else page)
 if "notice" in st.session_state:
     st.success(st.session_state.pop("notice"))
 try:
@@ -85,14 +82,17 @@ teacher_labels = {r["id"]: r["label"] for r in references["teachers"]}
 tool_labels = {t["id"]: f"№{t['id']} · {t['title']}" for t in all_tools}
 st.sidebar.success("Сервермен байланыс бар")
 m1, m2, m3 = st.columns(3)
-m1.metric("Бағалау құралдары", len(all_tools), border=True)
-m2.metric("Оқу пәндері", len(discipline_labels), border=True)
-m3.metric("Бағалау критерийлері", sum(len(t["criteria"]) for t in all_tools), border=True)
+with m1.container(key="stat_tools"):
+    st.metric("Бағалау құралдары", len(all_tools), border=True)
+with m2.container(key="stat_subjects"):
+    st.metric("Оқу пәндері", len(discipline_labels), border=True)
+with m3.container(key="stat_criteria"):
+    st.metric("Бағалау критерийлері", sum(len(t["criteria"]) for t in all_tools), border=True)
 
 if page == "Бағалау құралдары":
     st.subheader("Құралдар қоры")
     st.caption("Қажетті материалды табыңыз, толық мазмұнын қараңыз немесе нәтижені файлға жүктеңіз.")
-    with st.container(border=True):
+    with st.container(key="filter_panel"):
         a, b, c = st.columns([2, 1, 1])
         search = a.text_input("Атауы бойынша іздеу", placeholder="Мысалы, SQL", key="filter_search", live=True)
         discipline = b.selectbox("Пән", [0] + list(discipline_labels), format_func=lambda k: discipline_labels.get(k, "Барлық пән"), key="filter_discipline")
