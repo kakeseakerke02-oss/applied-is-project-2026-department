@@ -40,7 +40,7 @@ ORM іске асырылған алты кестенің толық схема�
 - **Backend:** Python 3.11+, FastAPI, Uvicorn.
 - **Database / ORM:** SQLite, SQLModel, SQLAlchemy.
 - **Frontend UI:** Streamlit, Requests.
-- **Тестілеу:** pytest, HTTPX, FastAPI TestClient; нақты HTTP және Streamlit AppTest сценарийлері.
+- **Тестілеу:** pytest, HTTPX, FastAPI TestClient, Locust және Bandit; нақты HTTP және Streamlit AppTest сценарийлері.
 - **Инфрақұрылым:** Docker, Docker Compose, Git, GitHub.
 - **AI құралдары:** VS Code + GitHub Copilot Chat және Codex; құрылым, тест сценарийлері және код шолуы үшін пайдаланылды.
 
@@ -60,6 +60,7 @@ app/
     ui.py                      Streamlit веб-интерфейсі
 tests/
   test_api.py                  pytest + TestClient API тесттері
+  test_lab8_integration.py     API → ORM → SQLite толық интеграциялық сценарийлері
   test_http_ui.py              нақты HTTP және интерфейс тесттері
   test_container_start.py      алғашқы толтыру және қайта іске қосу
 docs/                          диаграммалар, AI промпттары, нұсқаулықтар
@@ -72,6 +73,8 @@ requirements.txt               барлық жергілікті тәуелді�
 requirements.backend.txt       сервер тәуелділіктері
 requirements.frontend.txt      интерфейс тәуелділіктері
 requirements.test.txt          pytest және httpx
+locustfile.py                  API-дың тек GET жүктемелік сценарийі
+.github/workflows/quality.yml  GitHub Actions: pytest және Bandit
 pytest.ini                     тесттерді табу баптаулары
 seed.py                        қайталанбайтын бастапқы деректер
 verify.py                      БД шектеулерін тексеру
@@ -164,6 +167,32 @@ Docker не қолмен іске қосылған API тесттерге қаж
 PATCH кезінде өзге өрістердің сақталуы; DELETE және каскад;
 жоқ ID-ге 404; іздеу, балл сүзгісі және SQL-инъекция тәрізді мәтін;
 интерфейс арқылы CRUD; қайта іске қосқанда деректердің сақталуы.
+
+## 6. ЛР №8 — кешенді сапа бақылауы
+
+Жобаға API мен SQLite байланысын нақты тексеретін интеграциялық сценарийлер,
+қауіпсіздік аудиті, Locust жүктемелік сценарийі және GitHub Actions pipeline қосылды.
+Архитектура, қауіпсіздік шекарасы және компоненттердегі қате жағдайлар
+[Lab 8 архитектура құжатында](docs/lab8_architecture.md) көрсетілген.
+
+Барлық автоматты тесттер мен Bandit аудитін іске қосу:
+
+```powershell
+.\venv\Scripts\python.exe -m pytest -v
+.\venv\Scripts\python.exe -m bandit -r app -ll
+```
+
+Жүктемелік тексеру тек өзіңіздің localhost немесе Docker жүйеңізде орындалады:
+
+```powershell
+.\venv\Scripts\python.exe -m locust -f locustfile.py --host http://127.0.0.1:8000 --headless -u 5 -r 1 -t 1m --csv=docs/load_5_users
+```
+
+Қадамдар, 20/50/100 қолданушыны тексеру және қорғау дәлелдері
+[Lab 8 нұсқаулығында](docs/lab8_runbook.md) берілген. `.github/workflows/quality.yml`
+файлы әр GitHub push және pull request кезінде pytest пен Bandit-ті автоматты іске қосады.
+Өз компьютерінде орындалған автоматты тексерудің нақты нәтижесі
+[Lab 8 тест нәтижелерінде](docs/lab8_test_results.md) сақталған.
 
 ## 6. Қорғау және код шолуы
 

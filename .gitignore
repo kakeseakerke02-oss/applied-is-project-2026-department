@@ -10,6 +10,7 @@ dist/
 *.db
 *.db-*
 *.sqlite*
+docs/load_*.csv
 .env
 .env.*
 !.env.example

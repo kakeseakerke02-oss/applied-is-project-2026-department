@@ -92,7 +92,7 @@ class AssessmentAPITest(unittest.TestCase):
     def test_get_routes_and_openapi(self):
         code, root = self.request("/")
         self.assertEqual(code, 200)
-        self.assertEqual(root["labs"], [1, 2, 3, 4, 5, 6, 7])
+        self.assertEqual(root["labs"], [1, 2, 3, 4, 5, 6, 7, 8])
         code, tools = self.request("/assessment-tools")
         self.assertEqual(code, 200)
         self.assertGreaterEqual(len(tools), 5)
