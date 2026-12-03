@@ -36,6 +36,7 @@ class FundHome extends StatefulWidget {
 class _FundHomeState extends State<FundHome> {
   int page = 0;
   String search = '', error = '';
+  String sortOrder = 'Бастапқы рет';
   bool loading = true;
   List<dynamic> tools = [], disciplines = [], teachers = [];
   @override void initState() { super.initState(); load(); }
@@ -53,7 +54,10 @@ class _FundHomeState extends State<FundHome> {
   }
   Future<void> edit([Map<String, dynamic>? tool]) async {
     final saved = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => ToolForm(tool: tool, disciplines: disciplines, teachers: teachers)));
-    if (saved == true) await load();
+    if (saved == true) {
+      await load();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tool == null ? 'Құрал қосылды.' : 'Өзгерістер сақталды.')));
+    }
   }
   Future<void> detail(Map<String, dynamic> tool) async {
     await Navigator.push(context, MaterialPageRoute(builder: (ctx) => Scaffold(
@@ -69,7 +73,7 @@ class _FundHomeState extends State<FundHome> {
         TextButton(onPressed: () async {
           final ok = await showDialog<bool>(context: ctx, builder: (d) => AlertDialog(title: const Text('Құралды жою?'), content: const Text('Критерийлер де жойылады.'), actions: [TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Болдырмау')), FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Жою'))]));
           if (ok != true || !ctx.mounted) return;
-          try { await Api.request('DELETE', '/assessment-tools/${tool['id']}'); if (ctx.mounted) Navigator.pop(ctx); await load(); }
+          try { await Api.request('DELETE', '/assessment-tools/${tool['id']}'); if (ctx.mounted) Navigator.pop(ctx); await load(); if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Құрал жойылды.'))); }
           catch (_) { if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('Жою орындалмады.'))); }
         }, child: const Text('Жою')),
       ]),
@@ -77,12 +81,21 @@ class _FundHomeState extends State<FundHome> {
   }
   @override Widget build(BuildContext context) {
     final filtered = tools.where((x) => x['title'].toString().toLowerCase().contains(search.toLowerCase())).toList();
+    if (sortOrder == 'Атауы бойынша') {
+      filtered.sort((a, b) => a['title'].toString().toLowerCase().compareTo(b['title'].toString().toLowerCase()));
+    } else if (sortOrder == 'Алдымен жаңалары') {
+      filtered.sort((a, b) => b['created_at'].toString().compareTo(a['created_at'].toString()));
+    }
     return Scaffold(appBar: AppBar(title: const Text('Кафедра қоры'), actions: [IconButton(onPressed: load, icon: const Icon(Icons.refresh))]),
       body: loading ? const Center(child: CircularProgressIndicator()) : error.isNotEmpty ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Padding(padding: const EdgeInsets.all(24), child: Text(error)), FilledButton(onPressed: load, child: const Text('Қайталау'))])) :
       page == 2 ? const Center(child: Text('Оқу жобасы\nКакеше Акерке · ИС-24А\n\nАвторизация әзірге қосылмаған.', textAlign: TextAlign.center)) :
       ListView(padding: const EdgeInsets.all(16), children: [
         if (page == 0) ...[Text('Бағалау құралдары', style: Theme.of(context).textTheme.headlineMedium), const SizedBox(height: 8), Text('Қордағы материалдар: ${tools.length}'), const SizedBox(height: 16), FilledButton(onPressed: () => edit(), child: const Text('Жаңа құрал қосу')), const SizedBox(height: 16)],
-        if (page == 1) TextField(decoration: const InputDecoration(labelText: 'Атауы бойынша іздеу', prefixIcon: Icon(Icons.search)), onChanged: (value) => setState(() => search = value)),
+        if (page == 1) ...[
+          TextField(decoration: const InputDecoration(labelText: 'Атауы бойынша іздеу', prefixIcon: Icon(Icons.search)), onChanged: (value) => setState(() => search = value)),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(initialValue: sortOrder, decoration: const InputDecoration(labelText: 'Сұрыптау', prefixIcon: Icon(Icons.sort)), items: ['Бастапқы рет', 'Атауы бойынша', 'Алдымен жаңалары'].map((x) => DropdownMenuItem(value: x, child: Text(x))).toList(), onChanged: (v) { if (v != null) setState(() => sortOrder = v); }),
+        ],
         const SizedBox(height: 12),
         if (filtered.isEmpty) const Text('Құрал табылмады.'),
         for (final item in filtered) Card(child: ListTile(title: Text(item['title']), subtitle: Text('${item['tool_type']} · ${item['total_score']} балл'), trailing: const Icon(Icons.chevron_right), onTap: () => detail(Map<String, dynamic>.from(item)))),
